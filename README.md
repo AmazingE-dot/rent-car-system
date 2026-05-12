@@ -1,5 +1,3 @@
-
-````
 # rent-car-system
 
 Sistema de alquiler de vehículos desarrollado bajo arquitectura de microservicios utilizando Spring Boot, Spring Cloud y Docker.
@@ -66,7 +64,7 @@ El proyecto permite:
 ```
 
 
-# Arquitectura Implementada
+## Arquitectura Implementada
 
 El sistema está compuesto por los siguientes servicios:
 
@@ -140,7 +138,7 @@ Base de datos relacional utilizada para persistencia de datos.
 
 ---
 
-# Tecnologías Utilizadas
+## Tecnologías Utilizadas
 
 - Java 21
 - Spring Boot
@@ -156,7 +154,7 @@ Base de datos relacional utilizada para persistencia de datos.
 
 ---
 
-# Comunicación entre Servicios
+## Comunicación entre Servicios
 
 El sistema implementa comunicación interna entre microservicios mediante OpenFeign.
 
@@ -170,7 +168,7 @@ El sistema implementa comunicación interna entre microservicios mediante OpenFe
 
 ---
 
-# Ejecución del Proyecto
+## Ejecución del Proyecto
 
 ## Requisitos
 
@@ -216,11 +214,11 @@ docker compose up -d --build
 
 ## Verificar servicios registrados
 
-Abre http://localhost:8761 para ver el dashboard de Eureka con todos los servicios registrados.`
+Abre http://localhost:8761 para ver el dashboard de Eureka con todos los servicios registrados.
 
 ---
 
-# URLs del Sistema
+## URLs del Sistema
 
 ## Eureka
 
@@ -240,7 +238,7 @@ Abre http://localhost:8761 para ver el dashboard de Eureka con todos los servici
 
 ---
 
-# Endpoints Principales
+## Endpoints Principales
 
 ## Vehículos
 
@@ -341,10 +339,8 @@ wsl --shutdown
 
 ---
 
-# Conclusión
+## Conclusión
 
 **rent-car-system** demuestra la implementación práctica de una arquitectura moderna basada en microservicios, integrando múltiples tecnologías del ecosistema Spring para resolver un caso real de negocio.
 
-```
-```
 
