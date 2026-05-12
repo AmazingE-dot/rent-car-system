@@ -1,5 +1,5 @@
 
-````md
+````
 # rent-car-system
 
 Sistema de alquiler de vehículos desarrollado bajo arquitectura de microservicios utilizando Spring Boot, Spring Cloud y Docker.
