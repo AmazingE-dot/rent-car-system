@@ -1,0 +1,29 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-server
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: vehiculos-service
+              uri: lb://vehiculos-service
+              predicates:
+                - Path=/vehiculos/**
+            - id: operaciones-service
+              uri: lb://operaciones-service
+              predicates:
+                - Path=/operaciones/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
