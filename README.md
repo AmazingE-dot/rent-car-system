@@ -1,6 +1,6 @@
 # rent-car-system
 
-Sistema de alquiler de vehículos desarrollado bajo arquitectura de microservicios utilizando Spring Boot, Spring Cloud y Docker.
+Sistema completo de alquiler de vehículos con arquitectura de microservicios (Spring Boot) y frontend moderno (Angular).
 
 ---
 
@@ -18,185 +18,244 @@ Desarrollo de Aplicaciones Web
 
 ---
 
-# Descripción del Proyecto
+## Descripción del Sistema
 
-**rent-car-system** es una plataforma backend orientada a la gestión de alquiler de vehículos. El sistema fue diseñado aplicando principios modernos de arquitectura distribuida mediante microservicios, permitiendo escalabilidad, mantenimiento independiente y comunicación entre servicios.
+**rent-car-system** es una plataforma completa para la gestión de alquiler de vehículos. El sistema consta de un backend basado en microservicios con Spring Boot y un frontend moderno desarrollado en Angular con Material Design.
 
-El proyecto permite:
+### Características Principales
 
-- Gestión de vehículos
-- Registro de operaciones de alquiler
-- Cancelación de alquileres
-- Actualización automática de disponibilidad
-- Comunicación entre servicios
-- Despliegue mediante Docker
+- Arquitectura de microservicios con Spring Cloud
+- Frontend moderno con Angular 18 y Angular Material
+- Comunicación entre servicios mediante OpenFeign
+- Gateway como punto único de entrada
+- Service Discovery con Eureka
+- Despliegue containerizado con Docker
+- Diseño responsivo y accesible
 
 ---
 
-## Arquitectura con Docker
+## Arquitectura del Sistema
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    Docker Network                       │
-│                                                         │
-│  ┌─────────────┐                                        │
-│  │   Gateway   │ :8080                                 │
-│  └──────┬──────┘                                        │
-│         │                                               │
-│      ┌──┴───┬────────────┐                              │
-│      │      │            │                              │
-│  ┌───▼──┐ ┌▼──────┐ ┌────▼────┐                         │
-│  │Eureka│ │Vehic. │ │Operac.  │                         │
-│  │:8761 │ │:8081  │ │:8082    │                         │
-│  └───┬──┘ └───┬───┘ └────┬────┘                         │
-│      │        │          │                               │
-│      │        └────┬─────┘                               │
-│      │             │                                     │
-│      └─────────────┼─────────────────────────────────┐   │
-│                    │                                 │   │
-└────────────────────┼─────────────────────────────────┼───┘
-                     │                                 │
-                ┌────▼────┐                       ┌────▼────┐
-                │Postgres │ :5432                 │  Host   │
-                │ rentcar │                       │ Browser │
-                │  DB     │                       └─────────┘
-                └─────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                    Docker Network                            │
+│                                                             │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │              Frontend (Angular)                      │   │
+│  │                   :4200                              │   │
+│  │           rent-car-frontend                          │   │
+│  └──────────────────────┬───────────────────────────────┘   │
+│                         │ HTTP                              │
+│                         ▼                                   │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │              Gateway Server                          │   │
+│  │                   :8080                              │   │
+│  └──────────────────────┬───────────────────────────────┘   │
+│                         │                                   │
+│      ┌──────────────────┼──────────────────┐               │
+│      │                  │                  │               │
+│      ▼                  ▼                  ▼               │
+│  ┌────────┐      ┌────────────┐     ┌────────────┐        │
+│  │ Eureka │      │ Vehículos  │     │Operaciones │        │
+│  │ :8761  │      │   :8081    │     │   :8082    │        │
+│  └────────┘      └────────────┘     └────────────┘        │
+│                         │                  │               │
+│                         └────────┬─────────┘               │
+│                                  │                          │
+│                           ┌──────▼──────┐                   │
+│                           │  PostgreSQL  │                  │
+│                           │    :5432    │                   │
+│                           └─────────────┘                   │
+└─────────────────────────────────────────────────────────────┘
 ```
 
+---
 
-## Arquitectura Implementada
+## Componentes del Sistema
 
-El sistema está compuesto por los siguientes servicios:
+### Backend (Spring Boot)
 
-## Eureka Server
+| Servicio | Puerto | Descripción |
+|----------|--------|-------------|
+| **Eureka Server** | 8761 | Service Discovery |
+| **Gateway Server** | 8080 | API Gateway |
+| **Vehículos Service** | 8081 | CRUD de vehículos |
+| **Operaciones Service** | 8082 | Gestión de alquileres |
+| **PostgreSQL** | 5432 | Base de datos |
 
-Servidor de descubrimiento de servicios encargado de registrar y localizar microservicios activos.
+### Frontend (Angular)
 
-**Puerto:** `8761`
+| Componente | Ruta | Descripción |
+|------------|------|-------------|
+| **Dashboard** | `/` | Estadísticas y resumen |
+| **Vehículos** | `/vehiculos` | CRUD de vehículos |
+| **Nuevo Vehículo** | `/vehiculos/nuevo` | Formulario de creación |
+| **Editar Vehículo** | `/vehiculos/editar/:id` | Formulario de edición |
+| **Operaciones** | `/operaciones` | Historial de alquileres |
+| **Nuevo Alquiler** | `/operaciones/alquilar` | Formulario de alquiler |
 
 ---
 
-## Gateway Server
+## Tecnologías
 
-Punto único de entrada al sistema. Redirige las solicitudes hacia los microservicios correspondientes.
-
-**Puerto:** `8080`
-
----
-
-## Vehiculos Service
-
-Microservicio encargado de administrar la información de vehículos.
-
-### Funciones
-
-- Crear vehículo
-- Consultar vehículos
-- Editar vehículo
-- Eliminar vehículo
-- Buscar por marca, modelo y disponibilidad
-
-**Puerto:** `8081`
-
----
-
-## Operaciones Service
-
-Microservicio encargado de gestionar alquileres de vehículos.
-
-### Funciones
-
-- Registrar alquiler
-- Cancelar operación
-- Consultar operaciones
-- Validar disponibilidad del vehículo
-
-**Puerto:** `8082`
-
----
-
-## PostgreSQL
-
-Base de datos relacional utilizada para persistencia de datos.
-
-**Puerto:** `5432`
-
-**Configuración:**
-- **Database:** `rentcar_db`
-- **Usuario:** `postgres`
-- **Contraseña:** `123`
-
-**Contenedores Docker:**
-
-| Servicio | Puerto | Imagen |
-|----------|--------|--------|
-| postgres | 5432 | postgres:15 |
-| eureka-server | 8761 | rent-car-system-eureka-server |
-| gateway-server | 8080 | rent-car-system-gateway-server |
-| vehiculos-service | 8081 | rent-car-system-vehiculos-service |
-| operaciones-service | 8082 | rent-car-system-operaciones-service |
-
----
-
-## Tecnologías Utilizadas
-
+### Backend
 - Java 21
-- Spring Boot
+- Spring Boot 3.5.14
+- Spring Cloud 2025.0.2
 - Spring Cloud Gateway
 - Spring Cloud Eureka
 - OpenFeign
 - Spring Data JPA
 - PostgreSQL
+- Swagger / OpenAPI
+
+### Frontend
+- Angular 18
+- Angular Material 18
+- TypeScript 5
+- RxJS
+- SCSS
+- Nginx
+
+### DevOps
 - Docker
 - Docker Compose
-- Swagger / OpenAPI
-- Maven
+- Git
 
 ---
 
-## Comunicación entre Servicios
+## Ejecución Rápida
 
-El sistema implementa comunicación interna entre microservicios mediante OpenFeign.
-
-### Ejemplo
-
-**Operaciones Service** consulta **Vehiculos Service** para:
-
-- validar existencia del vehículo
-- verificar disponibilidad
-- actualizar estado del vehículo
-
----
-
-## Ejecución del Proyecto
-
-## Requisitos
+### Requisitos
 
 - Docker Desktop
 - Git
-- Java 21 (opcional para desarrollo local)
+- Node.js 18+ (opcional, para desarrollo frontend)
+- Java 21 (opcional, para desarrollo backend)
 
-## Ejecutar sistema completo
+### Iniciar todo el sistema
 
 ```bash
+# Clonar el repositorio
+git clone <url-del-repositorio>
+cd rent-car-system
+
+# Iniciar todos los servicios
 docker compose up --build
 ```
 
-**Nota:** La primera ejecución tarda varios minutos mientras Maven descarga las dependencias dentro de los contenedores.
+### URLs del Sistema
 
-## Comandos Docker útiles
+| Servicio | URL | Descripción |
+|----------|-----|-------------|
+| **Frontend** | http://localhost:4200 | Interfaz de usuario |
+| **Gateway** | http://localhost:8080 | API Gateway |
+| **Eureka** | http://localhost:8761 | Service Discovery |
+| **Swagger Vehículos** | http://localhost:8081/swagger-ui.html | API Docs |
+| **Swagger Operaciones** | http://localhost:8082/swagger-ui.html | API Docs |
+
+---
+
+## Endpoints de la API
+
+### Vehículos (a través del Gateway)
+
+```http
+GET    /vehiculos              # Listar todos
+POST   /vehiculos              # Crear vehículo
+PUT    /vehiculos/{id}         # Editar vehículo
+DELETE /vehiculos/{id}         # Eliminar vehículo
+GET    /vehiculos/marca/{marca}      # Buscar por marca
+GET    /vehiculos/modelo/{modelo}    # Buscar por modelo
+GET    /vehiculos/disponible/{bool}  # Filtrar por disponibilidad
+```
+
+### Operaciones (a través del Gateway)
+
+```http
+GET    /operaciones              # Listar todas
+POST   /operaciones/alquilar     # Crear alquiler
+POST   /operaciones/cancelar/{id} # Cancelar operación
+GET    /operaciones/{id}         # Obtener por ID
+```
+
+---
+
+## Ejemplo de Uso
+
+### Crear vehículo
 
 ```bash
+curl -X POST http://localhost:8080/vehiculos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "marca": "Toyota",
+    "modelo": "Corolla",
+    "placa": "ABC123",
+    "precioDia": 50.0,
+    "disponible": true
+  }'
+```
+
+### Alquilar vehículo
+
+```bash
+curl -X POST http://localhost:8080/operaciones/alquilar \
+  -H "Content-Type: application/json" \
+  -d '{
+    "vehiculoId": 1,
+    "cliente": "Juan Pérez",
+    "fechaInicio": "2026-05-20",
+    "fechaFin": "2026-05-25"
+  }'
+```
+
+---
+
+## Estructura del Repositorio
+
+```
+rent-car-system/
+├── eureka-server/          # Servicio de descubrimiento
+├── gateway-server/         # API Gateway
+├── vehiculos-service/      # Microservicio de vehículos
+├── operaciones-service/    # Microservicio de operaciones
+├── rent-car-frontend/      # Frontend Angular
+├── docker-compose.yml      # Orquestación Docker
+├── README.md               # Este archivo
+├── README-BACKEND.md       # Documentación backend
+└── .gitignore
+```
+
+---
+
+## Documentación
+
+- **[README Principal](README.md)** - Este archivo
+- **[README Backend](README-BACKEND.md)** - Documentación detallada del backend
+- **[README Frontend](rent-car-frontend/README.md)** - Documentación detallada del frontend
+
+---
+
+## Comandos Docker
+
+```bash
+# Iniciar todos los servicios
+docker compose up --build
+
+# Iniciar en segundo plano
+docker compose up -d --build
+
 # Ver contenedores en ejecución
 docker ps
 
-# Ver logs de todos los servicios
+# Ver logs
 docker compose logs -f
 
 # Ver logs de un servicio específico
-docker compose logs vehiculos-service
+docker compose logs frontend
 
-# Detener todos los contenedores
+# Detener todos los servicios
 docker compose down
 
 # Detener y eliminar volúmenes (borra la base de datos)
@@ -206,141 +265,85 @@ docker compose down -v
 docker compose up --build --force-recreate
 ```
 
-## Ejecutar en segundo plano
+---
+
+## Desarrollo Local
+
+### Backend
 
 ```bash
-docker compose up -d --build
+# En terminales separadas
+cd eureka-server && mvn spring-boot:run
+cd gateway-server && mvn spring-boot:run
+cd vehiculos-service && mvn spring-boot:run
+cd operaciones-service && mvn spring-boot:run
 ```
 
-## Verificar servicios registrados
+### Frontend
 
-Abre http://localhost:8761 para ver el dashboard de Eureka con todos los servicios registrados.
-
----
-
-## URLs del Sistema
-
-## Eureka
-
-`http://localhost:8761`
-
-## Gateway
-
-`http://localhost:8080`
-
-## Swagger Vehículos
-
-`http://localhost:8081/swagger-ui.html`
-
-## Swagger Operaciones
-
-`http://localhost:8082/swagger-ui.html`
-
----
-
-## Endpoints Principales
-
-## Vehículos
-
-```http
-GET  /vehiculos
-POST /vehiculos
-PUT  /vehiculos/{id}
-DELETE /vehiculos/{id}
-GET  /vehiculos/marca/{marca}
-GET  /vehiculos/modelo/{modelo}
-GET  /vehiculos/disponible/{disponible}
-```
-
-## Operaciones
-
-```http
-POST /operaciones/alquilar
-POST /operaciones/cancelar/{id}
-GET  /operaciones
-GET  /operaciones/{id}
+```bash
+cd rent-car-frontend
+npm install
+ng serve
 ```
 
 ---
 
-# Ejemplos de Uso
+## Troubleshooting
 
-## Crear vehículo
-
-```bash
-curl -X POST http://localhost:8081/vehiculos \
-  -H "Content-Type: application/json" \
-  -d "{\"marca\":\"Toyota\",\"modelo\":\"Corolla\",\"placa\":\"ABC123\",\"precioDia\":50.0,\"disponible\":true}"
-```
-
-## Alquilar vehículo
+### Docker Desktop no inicia
 
 ```bash
-curl -X POST http://localhost:8082/operaciones/alquilar \
-  -H "Content-Type: application/json" \
-  -d "{\"vehiculoId\":1,\"cliente\":\"Juan Pérez\",\"fechaInicio\":\"2026-05-07\",\"fechaFin\":\"2026-05-14\"}"
-```
+# Verificar WSL 2
+wsl --version
 
-## Cancelar alquiler
-
-```bash
-curl -X POST http://localhost:8082/operaciones/cancelar/1
-```
-
----
-
-# Troubleshooting
-
-## Error: Docker Desktop not running
-
-```bash
-# Abre Docker Desktop y espera a que esté completamente iniciado
-# El indicador debe estar en verde
-```
-
-## Error: WSL 2 no habilitado
-
-```bash
-# Ejecuta en PowerShell como administrador
+# Si no está instalado
 wsl --install
 wsl --set-default-version 2
+
+# Reiniciar Docker Desktop
+wsl --shutdown
 ```
 
-## Error: Puerto ya en uso
+### Puerto en uso
 
 ```bash
-# Detén los contenedores
-docker compose down
-
-# Verifica puertos en uso
+# Verificar puertos en uso
+netstat -ano | findstr :4200
 netstat -ano | findstr :8080
 netstat -ano | findstr :8081
 netstat -ano | findstr :8082
+
+# Detener contenedores
+docker compose down
 ```
 
-## Reiniciar Docker Desktop
+### Frontend no conecta al backend
 
-```bash
-# En PowerShell
-wsl --shutdown
-# Luego reinicia Docker Desktop
-```
+1. Verificar que Docker Desktop esté corriendo
+2. Verificar que los contenedores estén activos: `docker ps`
+3. Verificar logs del Gateway: `docker compose logs gateway-server`
+4. Verificar que el Gateway esté en http://localhost:8080
 
 ---
 
-# Beneficios de la Arquitectura
+## Beneficios de la Arquitectura
 
-* Separación de responsabilidades
-* Escalabilidad horizontal
-* Fácil mantenimiento
-* Despliegue modular
-* Comunicación distribuida
-* Preparado para crecimiento empresarial
+- **Separación de responsabilidades** - Cada microservicio tiene una función específica
+- **Escalabilidad horizontal** - Se pueden escalar servicios independientemente
+- **Fácil mantenimiento** - Código organizado y modular
+- **Despliegue independiente** - Actualizar un servicio sin afectar los demás
+- **Tecnologías modernas** - Spring Boot, Angular, Docker
+- **Preparado para producción** - Containerizado y documentado
+
+---
+
+## Licencia
+
+Proyecto académico - UNIR
 
 ---
 
 ## Conclusión
 
-**rent-car-system** demuestra la implementación práctica de una arquitectura moderna basada en microservicios, integrando múltiples tecnologías del ecosistema Spring para resolver un caso real de negocio.
-
-
+**rent-car-system** demuestra la implementación práctica de una arquitectura moderna basada en microservicios con un frontend profesional, integrando múltiples tecnologías del ecosistema Spring y Angular para resolver un caso real de negocio.

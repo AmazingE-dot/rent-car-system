@@ -79,6 +79,17 @@ services:
     networks:
       - rentcar-network
 
+  frontend:
+    build: ./rent-car-frontend
+    container_name: rent-car-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      gateway-server:
+        condition: service_started
+    networks:
+      - rentcar-network
+
 networks:
   rentcar-network:
     driver: bridge
